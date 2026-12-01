@@ -1,0 +1,9 @@
+# Konfigurasi lokal yang berisi API key — jangan pernah di-commit.
+config.local.js
+
+# File save pribadi
+nihongo-dojo-save.json
+*.save
+
+# OS / editor
+.DS_Store

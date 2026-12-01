@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Nihongo Dojo — Belajar bahasa Jepang dari suara, tulisan, dan kebiasaan</title>
+  <meta name="description" content="Kursus bahasa Jepang mandiri N5–N1 tanpa login: kosakata, mendengar, berbicara, menulis, dan ulangan berjarak." />
+  <meta name="theme-color" content="#f4efe5" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#14130f" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b3452f'/%3E%3Ctext x='32' y='46' font-size='38' font-family='serif' fill='%23fff8ec' text-anchor='middle'%3E%E6%97%A5%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    try {
+      const saved = localStorage.getItem('nihongo-dojo-theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = saved || (prefersDark ? 'dark' : 'light');
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#app">Lewati ke konten</a>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#/">
+        <span class="brand-mark">日</span>
+        <span class="brand-text">
+          <strong>Nihongo Dojo</strong>
+          <small>日本語道場</small>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="Navigasi utama">
+        <a href="#/" data-nav="home"><span class="num">01</span> Beranda</a>
+        <a href="#/pustaka" data-nav="pustaka"><span class="num">02</span> Pustaka kosakata</a>
+        <a href="#/ulangan" data-nav="ulangan"><span class="num">03</span> Ulangan <span class="nav-badge" data-due hidden>0</span></a>
+        <a href="#/percakapan" data-nav="percakapan"><span class="num">04</span> Percakapan</a>
+        <a href="#/kemajuan" data-nav="kemajuan"><span class="num">05</span> Kemajuan</a>
+        <a href="#/panduan" data-nav="panduan"><span class="num">06</span> Panduan</a>
+      </nav>
+
+      <div class="side-card">
+        <p class="eyebrow">Rentetan</p>
+        <p class="side-streak"><span data-streak>0</span> <small>hari</small></p>
+        <div class="side-divider"></div>
+        <p class="side-xp"><span data-xp>0</span> XP total</p>
+        <p class="muted tiny">Tanpa akun · progres lokal</p>
+      </div>
+
+      <p class="side-foot">毎日、少しずつ。<br />Setiap hari, sedikit demi sedikit.</p>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <a class="topbar-brand" href="#/">
+          <span class="brand-mark small">日</span>
+          <strong>Nihongo Dojo</strong>
+        </a>
+        <div class="topbar-title">
+          <p class="eyebrow" id="todayLabel"></p>
+          <h1 id="pageTitle">Beranda</h1>
+        </div>
+        <div class="top-actions">
+          <button class="icon-btn" data-action="save-game" title="Simpan game ke file" aria-label="Simpan game ke file">💾</button>
+          <button class="icon-btn" data-action="toggle-theme" aria-label="Ganti tema terang/gelap">
+            <span data-theme-icon>🌙</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="app" tabindex="-1"></main>
+
+      <footer class="site-foot">
+        <p>Nihongo Dojo · dibuat untuk belajar mandiri. Audio dan pengenalan suara memakai fitur browser.</p>
+        <p class="muted tiny">N5 → N1 · Speaking · Listening · Writing · Reading</p>
+      </footer>
+    </div>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Navigasi bawah">
+    <a href="#/" data-nav="home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+      <span>Beranda</span>
+    </a>
+    <a href="#/pustaka" data-nav="pustaka">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/></svg>
+      <span>Pustaka</span>
+    </a>
+    <a href="#/ulangan" data-nav="ulangan">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 4v5h5"/></svg>
+      <span>Ulangan</span>
+    </a>
+    <a href="#/percakapan" data-nav="percakapan">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8 8 0 0 1-8 8H6l-4 3v-9a8 8 0 0 1 8-8h3a8 8 0 0 1 8 6z"/><path d="M8 10h8"/><path d="M8 14h5"/></svg>
+      <span>Bincang</span>
+    </a>
+    <a href="#/kemajuan" data-nav="kemajuan">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>
+      <span>Kemajuan</span>
+    </a>
+    <a href="#/panduan" data-nav="panduan">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>
+      <span>Panduan</span>
+    </a>
+  </nav>
+
+  <script>
+    try {
+      document.getElementById('todayLabel').textContent = new Date().toLocaleDateString('id-ID', {
+        weekday: 'long', day: 'numeric', month: 'long'
+      });
+    } catch (e) {}
+  </script>
+  <input type="file" id="loadSaveInput" accept="application/json,.json" hidden />
+
+  <script src="config.local.js"></script>
+  <script src="data.js"></script>
+  <script src="dialogues.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
