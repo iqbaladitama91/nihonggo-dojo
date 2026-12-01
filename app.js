@@ -833,10 +833,19 @@ function toast(message) {
 
 window.addEventListener('error', (event) => {
   if (!document.body) return;
+  // Abaikan error dari skrip luar (ekstensi/terjemahan browser): tanpa nama file atau beda asal.
+  if (!event.filename || event.filename.indexOf(location.origin) !== 0) return;
+  const old = document.querySelector('.fatal');
+  if (old) old.remove();
   const box = document.createElement('div');
   box.className = 'fatal';
-  box.textContent = 'Terjadi kesalahan: ' + (event.message || 'tidak diketahui');
+  const where = event.filename
+    ? ' (' + String(event.filename).split('/').pop() + ':' + (event.lineno || '?') + ')'
+    : '';
+  box.textContent = 'Terjadi kesalahan: ' + (event.message || 'tidak diketahui') + where;
+  box.addEventListener('click', () => box.remove());
   document.body.appendChild(box);
+  setTimeout(() => box.remove(), 3000);
 });
 
 /* ------------------------- session engine ------------------------- */
