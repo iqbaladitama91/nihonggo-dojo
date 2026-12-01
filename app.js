@@ -693,7 +693,6 @@ function speak(text, rate) {
     return;
   }
   if (!jaVoice) pickVoice();
-  window.speechSynthesis.cancel();
   const utter = new SpeechSynthesisUtterance(String(text));
   utter.lang = 'ja-JP';
   utter.rate = rate || state.settings.rate;
@@ -709,7 +708,29 @@ function speak(text, rate) {
     if (!isFemale && isMale) utter.pitch = 1.18;
   }
 
-  window.speechSynthesis.speak(utter);
+  speakUtterances([utter]);
+}
+
+/* iOS/Safari: cancel() yang langsung disusul speak() membuang ucapan baru, dan mesin
+   bisa tertahan dalam status paused. Beri jeda singkat dan resume() sebelum bicara. */
+let speakHinted = false;
+function speakUtterances(list) {
+  const synth = window.speechSynthesis;
+  const busy = synth.speaking || synth.pending;
+  try { synth.cancel(); } catch (e) { /* abaikan */ }
+  const run = () => {
+    try { if (synth.paused) synth.resume(); } catch (e) { /* abaikan */ }
+    list.forEach((u) => synth.speak(u));
+    if (!speakHinted) {
+      speakHinted = true;
+      if (!jaVoices.length) {
+        toast('Suara Jepang belum terpasang. iPhone: Pengaturan > Aksesibilitas > Konten Terucap > Suara > Jepang. Pastikan juga tombol senyap iPhone nonaktif.');
+      } else if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+        toast('Tidak ada suara? Matikan mode senyap (tombol di sisi iPhone) dan naikkan volume.');
+      }
+    }
+  };
+  if (busy) setTimeout(run, 80); else run();
 }
 
 let activeRec = null;

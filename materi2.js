@@ -14,15 +14,15 @@ function mz2PlaySeq(lines, rate) {
     return;
   }
   if (!jaVoice) pickVoice();
-  window.speechSynthesis.cancel();
-  lines.forEach((ln) => {
+  const list = lines.map((ln) => {
     const u = new SpeechSynthesisUtterance(String(ln.jp));
     u.lang = 'ja-JP';
     u.rate = rate || state.settings.rate;
     u.pitch = MZ2_PITCH[ln.who] || 1;
     if (jaVoice) u.voice = jaVoice;
-    window.speechSynthesis.speak(u);
+    return u;
   });
+  speakUtterances(list);
 }
 
 function mz2Stop() {
