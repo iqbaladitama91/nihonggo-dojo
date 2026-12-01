@@ -673,8 +673,16 @@ function updateVoiceLabels() {
 }
 
 if ('speechSynthesis' in window) {
-  pickVoice();
-  window.speechSynthesis.addEventListener('voiceschanged', pickVoice);
+  try {
+    pickVoice();
+    /* Safari/iOS lama: speechSynthesis bukan EventTarget, jadi addEventListener
+       tidak ada dan melempar TypeError yang menghentikan seluruh app.js. */
+    if (typeof window.speechSynthesis.addEventListener === 'function') {
+      window.speechSynthesis.addEventListener('voiceschanged', pickVoice);
+    } else {
+      window.speechSynthesis.onvoiceschanged = pickVoice;
+    }
+  } catch (err) { /* suara tidak wajib agar aplikasi tetap jalan */ }
 }
 
 /* Pastikan yang dipakai selalu voice perempuan, lalu naikkan sedikit pitch
@@ -1153,10 +1161,18 @@ function loadAiConfig() {
   const defaults = { ...AI_DEFAULTS, ...local };
   try {
     const raw = localStorage.getItem(AI_STORE_KEY);
-    return raw ? { ...defaults, ...JSON.parse(raw) } : { ...defaults };
+    return forceGemini(raw ? { ...defaults, ...JSON.parse(raw) } : { ...defaults });
   } catch (err) {
-    return { ...defaults };
+    return forceGemini({ ...defaults });
   }
+}
+
+/* Aplikasi hanya memakai Google Gemini (free tier). Setelan lama dari
+   provider lain diabaikan agar model/base URL tidak salah pasang. */
+function forceGemini(cfg) {
+  const out = { ...cfg, provider: 'gemini', base: '' };
+  if (!out.model || cfg.provider !== 'gemini') out.model = AI_DEFAULTS.model;
+  return out;
 }
 
 let aiConfig = loadAiConfig();
@@ -1177,24 +1193,16 @@ function aiConfigured() {
 }
 
 function saveAiSettings() {
-  const provider = (document.getElementById('aiProvider') || {}).value || 'gemini';
-  const modelInput = document.getElementById('aiModel');
-  const baseInput = document.getElementById('aiBase');
+  const provider = 'gemini';
   const keyInput = document.getElementById('aiKey');
   const levelInput = document.getElementById('aiLevel');
   const topicInput = document.getElementById('aiTopic');
 
-  const preset = AI_PROVIDERS[provider] || AI_PROVIDERS.gemini;
   const key = keyInput ? keyInput.value.trim() : '';
-  const base = baseInput ? baseInput.value.trim() : '';
-  const model = (modelInput && modelInput.value.trim()) || preset.model;
+  const model = aiConfig.model || AI_DEFAULTS.model;
 
-  if (provider !== 'ollama' && !key) {
-    toast('Masukkan API key dulu. Untuk mode tanpa key, pilih dialog terpandu atau Ollama.');
-    return;
-  }
-  if (provider !== 'gemini' && !base) {
-    toast('Base URL API belum diisi.');
+  if (!key) {
+    toast('Masukkan API key Gemini dulu. Tanpa key, pakai dialog terpandu.');
     return;
   }
 
@@ -1202,7 +1210,7 @@ function saveAiSettings() {
     provider,
     key,
     model,
-    base: provider === 'gemini' ? '' : base,
+    base: '',
     level: (levelInput && levelInput.value) || 'N5',
     topic: (topicInput && topicInput.value.trim()) || 'Perkenalan'
   };
@@ -2178,14 +2186,6 @@ function renderAiMessage(message) {
 
 function viewAiTab() {
   const configured = aiConfigured();
-  const provider = aiConfig.provider;
-  const providerOptions = [
-    ['gemini', 'Google Gemini (free tier)'],
-    ['groq', 'Groq (free tier)'],
-    ['openrouter', 'OpenRouter (model :free)'],
-    ['ollama', 'Ollama lokal (tanpa key)']
-  ].map(([value, label]) => `<option value="${value}" ${provider === value ? 'selected' : ''}>${label}</option>`).join('');
-
   const levelOptions = ['N5', 'N4', 'N3', 'N2', 'N1']
     .map((l) => `<option value="${l}" ${aiConfig.level === l ? 'selected' : ''}>${l}</option>`)
     .join('');
@@ -2193,30 +2193,21 @@ function viewAiTab() {
   const setup = `<details class="card ai-setup" ${configured ? '' : 'open'}>
     <summary>Pengaturan AI & API key</summary>
     <div class="field-grid">
-      <label>Provider
-        <select id="aiProvider" class="input">${providerOptions}</select>
-      </label>
       <label>Level percakapan
         <select id="aiLevel" class="input">${levelOptions}</select>
       </label>
       <label>Topik
         <input id="aiTopic" class="input" value="${esc(aiConfig.topic)}" placeholder="Perkenalan, kafe, kerja…" />
       </label>
-      <label>Model
-        <input id="aiModel" class="input" value="${esc(aiConfig.model)}" placeholder="gemini-3.1-flash-lite" />
-      </label>
-      <label class="wide">API key
+      <label class="wide">API key Gemini
         <input id="aiKey" class="input" type="password" value="${esc(aiConfig.key)}" placeholder="Tempel API key di sini" autocomplete="off" />
-      </label>
-      <label class="wide">Base URL (Groq/OpenRouter/Ollama)
-        <input id="aiBase" class="input" value="${esc(aiConfig.base)}" placeholder="https://api.groq.com/openai/v1" autocomplete="off" />
       </label>
     </div>
     <div class="hero-actions">
       <button class="btn primary" data-action="ai-save">Simpan & mulai percakapan</button>
       ${aiConfig.key ? '<button class="btn ghost" data-action="ai-clear">Hapus key</button>' : ''}
     </div>
-    <p class="muted small">Key disimpan hanya di browser ini. Key dan isi percakapan dikirim langsung ke provider yang dipilih; aplikasi tidak punya server sendiri.</p>
+    <p class="muted small">Key disimpan hanya di browser ini. Key dan isi percakapan dikirim langsung ke Google Gemini; aplikasi tidak punya server sendiri.</p>
   </details>`;
 
   let chat = '';
@@ -2259,12 +2250,9 @@ function viewAiTab() {
 
   return `${setup}${chat}
   <section class="card ai-free">
-    <h2>AI gratis yang bisa dipakai</h2>
+    <h2>Cara mendapat API key gratis</h2>
     <ul>
-      <li><strong>Google Gemini</strong> — punya kuota gratis. Buat key di <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>, lalu pilih provider Gemini. Ini pilihan paling mudah.</li>
-      <li><strong>Groq</strong> — free tier dan cepat. Key di <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a>; base URL sudah terisi otomatis.</li>
-      <li><strong>OpenRouter</strong> — banyak model berakhiran <code>:free</code>. Key di <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>.</li>
-      <li><strong>Ollama</strong> — gratis dan privat karena berjalan di komputermu. Install dari <a href="https://ollama.com" target="_blank" rel="noopener">ollama.com</a>, jalankan <code>ollama run qwen2.5:3b</code>, lalu nyalakan Ollama dengan <code>OLLAMA_ORIGINS=*</code>.</li>
+      <li><strong>Google Gemini</strong> — punya kuota gratis. Buat key di <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>, lalu tempel di kolom API key di atas.</li>
     </ul>
     <p class="muted tiny">Kuota gratis, nama model, dan syarat tiap provider bisa berubah. Aplikasi ini tidak menjual atau menyediakan key; key tetap milikmu.</p>
   </section>`;
@@ -2581,21 +2569,6 @@ function wireConversation() {
   const onAiTab = talkTab === 'ai' && location.hash.startsWith('#/percakapan');
 
   if (onAiTab) {
-    const provider = document.getElementById('aiProvider');
-    if (provider) {
-      provider.addEventListener('change', () => {
-        const preset = AI_PROVIDERS[provider.value] || AI_PROVIDERS.gemini;
-        const model = document.getElementById('aiModel');
-        const base = document.getElementById('aiBase');
-        const key = document.getElementById('aiKey');
-        if (model) model.value = preset.model;
-        if (base) base.value = preset.base || '';
-        if (key) key.disabled = provider.value === 'ollama';
-      });
-      const key = document.getElementById('aiKey');
-      if (key) key.disabled = provider.value === 'ollama';
-    }
-
     const aiInput = document.getElementById('aiInput');
     if (aiInput) {
       aiInput.focus();
