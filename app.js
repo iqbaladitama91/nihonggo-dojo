@@ -834,7 +834,10 @@ function toast(message) {
 window.addEventListener('error', (event) => {
   if (!document.body) return;
   // Abaikan error dari skrip luar (ekstensi/terjemahan browser): tanpa nama file atau beda asal.
+  // Skrip yang disisipkan (mis. Brave Wallet) memakai URL halaman sebagai nama file, jadi harus berakhiran .js.
   if (!event.filename || event.filename.indexOf(location.origin) !== 0) return;
+  if (!/\.js(\?.*)?$/.test(event.filename)) return;
+  if (/window\.ethereum/.test(event.message || '')) return;
   const old = document.querySelector('.fatal');
   if (old) old.remove();
   const box = document.createElement('div');
