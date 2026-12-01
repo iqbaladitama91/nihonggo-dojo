@@ -31,6 +31,22 @@ Alternatif: `npx serve .` atau ekstensi Live Server.
 - **Kemajuan:** XP, rentetan hari, grafik 7 hari, progres per level, info suara perempuan yang aktif, serta simpan/muat save game.
 - **Panduan:** alur belajar, tips, dukungan browser, tabel 46 hiragana + 46 katakana yang bisa diklik.
 
+## Materi N5 & N4 (menu Materi)
+
+| Bagian | N5 | N4 |
+|---|---|---|
+| **Tata bahasa** | 37 pola, 6 unit | 36 pola, 6 unit (bentuk biasa, potensial, たら/ば/と, pasif, kausatif, そう, keigo dasar, dll.) |
+| **Kanji** | 100 kanji, 8 set | 109 kanji, 9 set |
+| **Bacaan** | 8 teks | 8 teks |
+| **Mendengar** | 8 percakapan | 8 percakapan/pengumuman |
+| **Kana** | 12 pelajaran (hiragana, katakana, dakuten, yōon) | — |
+
+Setiap pola punya rumus, penjelasan, contoh beraudio, jebakan umum, dan latihan. Kuis memakai lima tipe soal (pilihan ganda, isian, susun kata, terjemahan, pasangkan) dengan penjelasan tiap jawaban; lulus bila skor ≥ 70%. Ada kuis per pola, per unit, per set kanji, ulangan kanji berjarak, dan tes gabungan per level.
+
+Bacaan punya kana dan terjemahan yang bisa dibuka-tutup, audio per kalimat, kosakata, dan soal pemahaman. Mendengar memutar audio TTS (pembicara kedua bernada lebih rendah), dengan kecepatan normal/lambat, soal, dan naskah yang bisa dibuka setelahnya.
+
+File: `bacaan-data.js`, `mendengar-data.js`, `materi2.js`, `grammar-n5.js`, `grammar-n4.js`, `kanji-n5.js`, `kanji-n4.js`, `materi.js`, `materi.css`. Level baru cukup menambah unit (`GRAMMAR_UNITS.push`), pola (`GRAMMAR.push`), dan set kanji dengan `level` yang sesuai, lalu menambah entri di `MZ_LEVELS`.
+
 ## Percakapan & AI gratis
 
 Ada dua mode di menu **Percakapan**:

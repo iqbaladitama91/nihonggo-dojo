@@ -12,6 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="materi.css" />
   <script>
     try {
       const saved = localStorage.getItem('nihongo-dojo-theme');
@@ -35,11 +36,12 @@
 
       <nav class="nav" aria-label="Navigasi utama">
         <a href="#/" data-nav="home"><span class="num">01</span> Beranda</a>
-        <a href="#/pustaka" data-nav="pustaka"><span class="num">02</span> Pustaka kosakata</a>
-        <a href="#/ulangan" data-nav="ulangan"><span class="num">03</span> Ulangan <span class="nav-badge" data-due hidden>0</span></a>
-        <a href="#/percakapan" data-nav="percakapan"><span class="num">04</span> Percakapan</a>
-        <a href="#/kemajuan" data-nav="kemajuan"><span class="num">05</span> Kemajuan</a>
-        <a href="#/panduan" data-nav="panduan"><span class="num">06</span> Panduan</a>
+        <a href="#/materi" data-nav="materi"><span class="num">02</span> Materi</a>
+        <a href="#/pustaka" data-nav="pustaka"><span class="num">03</span> Pustaka kosakata</a>
+        <a href="#/ulangan" data-nav="ulangan"><span class="num">04</span> Ulangan <span class="nav-badge" data-due hidden>0</span></a>
+        <a href="#/percakapan" data-nav="percakapan"><span class="num">05</span> Percakapan</a>
+        <a href="#/kemajuan" data-nav="kemajuan"><span class="num">06</span> Kemajuan</a>
+        <a href="#/panduan" data-nav="panduan"><span class="num">07</span> Panduan</a>
       </nav>
 
       <div class="side-card">
@@ -85,6 +87,10 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
       <span>Beranda</span>
     </a>
+    <a href="#/materi" data-nav="materi">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5z"/><path d="M6 10.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-5.5"/></svg>
+      <span>Materi</span>
+    </a>
     <a href="#/pustaka" data-nav="pustaka">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/></svg>
       <span>Pustaka</span>
@@ -120,5 +126,13 @@
   <script src="data.js"></script>
   <script src="dialogues.js"></script>
   <script src="app.js"></script>
+  <script src="grammar-n5.js"></script>
+  <script src="kanji-n5.js"></script>
+  <script src="grammar-n4.js"></script>
+  <script src="kanji-n4.js"></script>
+  <script src="bacaan-data.js"></script>
+  <script src="mendengar-data.js"></script>
+  <script src="materi.js"></script>
+  <script src="materi2.js"></script>
 </body>
 </html>

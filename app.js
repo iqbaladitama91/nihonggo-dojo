@@ -1536,6 +1536,7 @@ function updateShell() {
   let navKey = page;
   if (page === 'level' || page === 'lesson' || page === 'sesi') navKey = '';
   if (page === 'bincang') navKey = 'percakapan';
+  if (['kana', 'tata-bahasa', 'kanji', 'kuis', 'bacaan', 'mendengar'].includes(page)) navKey = 'materi';
   document.querySelectorAll('[data-nav]').forEach((a) => {
     a.classList.toggle('active', a.dataset.nav === navKey);
   });
@@ -2525,9 +2526,16 @@ function render(scroll = false) {
         title = 'Panduan';
         html = viewGuide();
         break;
-      default:
-        title = 'Beranda';
-        html = viewHome();
+      default: {
+        const ext = typeof mzRoute === 'function' ? mzRoute(pageName, arg) : null;
+        if (ext) {
+          title = ext.title;
+          html = ext.html;
+        } else {
+          title = 'Beranda';
+          html = viewHome();
+        }
+      }
     }
   }
 
@@ -2542,6 +2550,7 @@ function render(scroll = false) {
   if (pageName === 'pustaka') wireLibrary();
   if (pageName === 'sesi') wireSession();
   if (pageName === 'percakapan' || pageName === 'bincang') wireConversation();
+  if (typeof mzAfterRender === 'function') mzAfterRender(pageName);
 
   if (scroll) window.scrollTo({ top: 0, behavior: 'instant' });
 }
@@ -2971,6 +2980,7 @@ document.addEventListener('click', (event) => {
     }
 
     default:
+      if (typeof extAction === 'function') extAction(action, trigger, event);
       break;
   }
 });
